@@ -3,35 +3,51 @@ package com.examly.springapp.controller;
 import java.io.IOException;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.examly.springapp.model.Document;
+import com.examly.springapp.dto.DocumentDto;
 import com.examly.springapp.service.DocumentService;
 
 import lombok.RequiredArgsConstructor;
 
-@RestController
-@RequiredArgsConstructor
-@RequestMapping("/api/documents")
-@CrossOrigin(origins="*")
-public class DocumentController {
-    
-    private final DocumentService service;
 
-    @PostMapping("/upload")
-    public ResponseEntity<Document> upload(@RequestParam MultipartFile file,@RequestParam String email) throws IOException{
-        return ResponseEntity.ok(service.upload(file,email));
+@RestController
+@RequestMapping("/api/documents")
+@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
+public class DocumentController {
+
+    private final DocumentService documentService;
+
+    @PostMapping(value = "/upload/{ownerId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<DocumentDto> uploadDocument(@RequestParam("file") MultipartFile file,@PathVariable Long ownerId) throws IOException {
+        return new ResponseEntity<>(documentService.uploadDocument(file, ownerId),HttpStatus.CREATED);
     }
 
-    @GetMapping("/list")
-    public ResponseEntity<List<Document>> getDocuments(){
-        return ResponseEntity.ok(service.getAllDocuments());
+    @GetMapping("/owner/{ownerId}")
+    public ResponseEntity<List<DocumentDto>> getDocumentsByOwner(@PathVariable Long ownerId) {
+        return ResponseEntity.ok(documentService.getDocumentsByOwner(ownerId));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<DocumentDto> getDocumentById(@PathVariable Long id) {
+
+        return ResponseEntity.ok(documentService.getDocumentById(id));
+
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<DocumentDto> updateDocument(@PathVariable Long id,@RequestBody DocumentDto documentDto) {
+        return ResponseEntity.ok(documentService.updateDocument(id, documentDto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteDocument(@PathVariable Long id) {
+        documentService.deleteDocument(id);
+        return ResponseEntity.ok("Document deleted successfully");
     }
 }
