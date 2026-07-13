@@ -1,71 +1,39 @@
 package com.examly.springapp.service.impl;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.examly.springapp.dto.ActivityLogDto;
+import com.examly.springapp.exception.ActivityLogNotFoundException;
 import com.examly.springapp.model.ActivityLog;
 import com.examly.springapp.repository.ActivityLogRepository;
 import com.examly.springapp.service.ActivityLogService;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class ActivityLogServiceImpl implements ActivityLogService {
-
 
     private final ActivityLogRepository activityLogRepository;
 
-
+    public ActivityLogServiceImpl(ActivityLogRepository activityLogRepository) {
+        this.activityLogRepository = activityLogRepository;
+    }
 
     @Override
-    public List<ActivityLogDto> getLogsByUser(Long userId) {
-
-
-        return activityLogRepository.findByUserId(userId)
-                .stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
-
+    public ActivityLog saveLog(ActivityLog log) {
+        return activityLogRepository.save(log);
     }
-
-
-
-
 
     @Override
-    public List<ActivityLogDto> getLogsByDocument(Long documentId) {
-
-
-        return activityLogRepository.findByDocumentId(documentId)
-                .stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
-
+    public List<ActivityLog> getAllLogs() {
+        return activityLogRepository.findAll();
     }
 
+    @Override
+    public ActivityLog getLogById(Long id) {
 
-
-
-
-    private ActivityLogDto convertToDto(ActivityLog log) {
-
-
-        ActivityLogDto dto = new ActivityLogDto();
-
-
-        dto.setId(log.getId());
-
-        dto.setAction(log.getAction());
-
-        dto.setTimestamp(log.getTimestamp());
-
-
-        return dto;
-
+        return activityLogRepository.findById(id)
+            .orElseThrow(() ->
+                    new ActivityLogNotFoundException("Activity Log not found with id : " + id));
     }
-
 }

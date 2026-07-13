@@ -1,35 +1,39 @@
 package com.examly.springapp.controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import com.examly.springapp.dto.AuthResponse;
+import com.examly.springapp.dto.JwtResponse;
 import com.examly.springapp.dto.LoginRequest;
 import com.examly.springapp.dto.RegisterRequest;
 import com.examly.springapp.service.AuthService;
 
-import lombok.RequiredArgsConstructor;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
-@RequiredArgsConstructor
+@CrossOrigin("*")
+@Tag(name = "Authentication Controller", description = "User Registration and Login APIs")
 public class AuthController {
 
+    @Autowired
+    private AuthService authService;
 
-    private final AuthService authService;
-
+    @Operation(summary = "Register New User")
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
-        AuthResponse response = authService.register(request);
+    public JwtResponse register(@RequestBody RegisterRequest request) {
 
-        return new ResponseEntity<>(response,HttpStatus.CREATED);
+        return authService.register(request);
+
     }
 
+    @Operation(summary = "User Login")
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public JwtResponse login(@RequestBody LoginRequest request) {
+
+        return authService.login(request);
+
     }
+
 }

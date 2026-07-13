@@ -1,42 +1,51 @@
 package com.examly.springapp.controller;
 
 import java.util.List;
+import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import com.examly.springapp.dto.FolderDto;
+import com.examly.springapp.model.Folder;
 import com.examly.springapp.service.FolderService;
 
-import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/folders")
-@CrossOrigin(origins = "*")
-@RequiredArgsConstructor
+@CrossOrigin("*")
+@Tag(name = "Folder Controller", description = "APIs for managing folders")
 public class FolderController {
 
-    private final FolderService folderService;
+    @Autowired
+    private FolderService folderService;
 
-    @GetMapping("/owner/{ownerId}")
-    public ResponseEntity<List<FolderDto>> getFoldersByOwner(@PathVariable Long ownerId) {
-        return ResponseEntity.ok(folderService.getFoldersByOwner(ownerId));
+    @Operation(summary = "Create folder")
+    @PostMapping
+    public Folder saveFolder(@RequestBody Folder folder){
+        return folderService.saveFolder(folder);
     }
 
-    @PostMapping("/owner/{ownerId}")
-    public ResponseEntity<FolderDto> createFolder(@RequestBody FolderDto folderDto,@PathVariable Long ownerId) {
-        return new ResponseEntity<>(folderService.createFolder(folderDto, ownerId),HttpStatus.CREATED);
+    @GetMapping
+    public List<Folder> getAllFolders(){
+        return folderService.getAllFolders();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Folder> getFolder(@PathVariable Long id){
+        return folderService.getFolderById(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<FolderDto> updateFolder(@PathVariable Long id,@RequestBody FolderDto folderDto) {
-        return ResponseEntity.ok(folderService.updateFolder(id, folderDto));
+    public Folder updateFolder(@PathVariable Long id,@RequestBody Folder folder){
+        return folderService.updateFolder(id,folder);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteFolder(@PathVariable Long id) {
+    public String deleteFolder(@PathVariable Long id){
         folderService.deleteFolder(id);
-        return ResponseEntity.ok("Folder deleted successfully");
+        return "Folder Deleted Successfully";
     }
+
 }

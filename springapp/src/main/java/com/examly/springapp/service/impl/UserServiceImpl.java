@@ -1,102 +1,55 @@
 package com.examly.springapp.service.impl;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.examly.springapp.dto.UserDto;
-import com.examly.springapp.model.Role;
+import com.examly.springapp.exception.UserNotFoundException;
 import com.examly.springapp.model.User;
 import com.examly.springapp.repository.UserRepository;
 import com.examly.springapp.service.UserService;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
 
     private final UserRepository userRepository;
 
-
-    @Override
-    public UserDto getUserById(Long id) {
-
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return convertToDto(user);
+    public UserServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-
     @Override
-    public List<UserDto> getAllUsers() {
-
-        return userRepository.findAll()
-                .stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+    public User saveUser(User user) {
+        return userRepository.save(user);
     }
 
+    @Override
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
 
     @Override
-    public UserDto updateUser(Long id, UserDto userDto) {
+    public User getUserById(Long id) {
 
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-
-        user.setName(userDto.getName());
-
-        user.setEmail(userDto.getEmail());
-
-
-        if(userDto.getRole() != null) {
-
-            user.setRole(Role.valueOf(userDto.getRole().toUpperCase()));
-
+        return userRepository.findById(id)
+            .orElseThrow(() ->
+                    new UserNotFoundException("User not found with id : " + id));
         }
 
-
-        User updatedUser = userRepository.save(user);
-
-        return convertToDto(updatedUser);
+    @Override
+    public Optional<User> getUserByEmail(String email) {
+        return userRepository.findByEmail(email);
     }
 
-
+    @Override
+    public User updateUser(Long id, User user) {
+        user.setId(id);
+        return userRepository.save(user);
+    }
 
     @Override
     public void deleteUser(Long id) {
-
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        userRepository.delete(user);
+        userRepository.deleteById(id);
     }
-
-
-
-    private UserDto convertToDto(User user) {
-
-        UserDto dto = new UserDto();
-
-        dto.setId(user.getId());
-
-        dto.setName(user.getName());
-
-        dto.setEmail(user.getEmail());
-
-
-        if(user.getRole() != null) {
-
-            dto.setRole(user.getRole().name());
-
-        }
-
-
-        return dto;
-    }
-
 }

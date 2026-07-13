@@ -1,32 +1,40 @@
 package com.examly.springapp.controller;
 
 import java.util.List;
+import java.util.Optional;
 
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import com.examly.springapp.dto.ActivityLogDto;
+import com.examly.springapp.model.ActivityLog;
 import com.examly.springapp.service.ActivityLogService;
 
-import lombok.RequiredArgsConstructor;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/api/activitylogs")
-@CrossOrigin(origins = "*")
-@RequiredArgsConstructor
+@RequestMapping("/api/activity")
+@CrossOrigin("*")
+@Tag(name = "Activity Log Controller", description = "APIs for activity logs")
 public class ActivityLogController {
 
+    @Autowired
+    private ActivityLogService activityLogService;
 
-    private final ActivityLogService activityLogService;
-
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<ActivityLogDto>> getLogsByUser(@PathVariable Long userId) {
-            return ResponseEntity.ok(activityLogService.getLogsByUser(userId));
+    @PostMapping
+    public ActivityLog saveLog(@RequestBody ActivityLog log){
+        return activityLogService.saveLog(log);
     }
 
-    @GetMapping("/document/{documentId}")
-    public ResponseEntity<List<ActivityLogDto>> getLogsByDocument(@PathVariable Long documentId) {
-        return ResponseEntity.ok(activityLogService.getLogsByDocument(documentId));
+    @Operation(summary = "Get all activity logs")
+    @GetMapping
+    public List<ActivityLog> getAllLogs(){
+        return activityLogService.getAllLogs();
     }
+
+    @GetMapping("/{id}")
+    public Optional<ActivityLog> getLog(@PathVariable Long id){
+        return activityLogService.getLogById(id);
+    }
+
 }

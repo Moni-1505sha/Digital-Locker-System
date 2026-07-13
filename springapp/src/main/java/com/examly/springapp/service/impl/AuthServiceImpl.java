@@ -1,13 +1,12 @@
 package com.examly.springapp.service.impl;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.examly.springapp.dto.AuthResponse;
+import com.examly.springapp.dto.JwtResponse;
 import com.examly.springapp.dto.LoginRequest;
 import com.examly.springapp.dto.RegisterRequest;
 import com.examly.springapp.model.Role;
@@ -16,111 +15,64 @@ import com.examly.springapp.repository.UserRepository;
 import com.examly.springapp.security.JwtService;
 import com.examly.springapp.service.AuthService;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
+    @Autowired
+    private UserRepository userRepository;
 
-    private final UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
-    private final PasswordEncoder passwordEncoder;
+    @Autowired
+    private JwtService jwtService;
 
-    private final JwtService jwtService;
-
-
+    @Autowired
+    private AuthenticationManager authenticationManager;
 
     @Override
-    public AuthResponse register(RegisterRequest request) {
+    public JwtResponse register(RegisterRequest request) {
 
-
-        if(userRepository.existsByEmail(request.getEmail())) {
-
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
-
         }
-
 
         User user = new User();
 
         user.setName(request.getName());
-
         user.setEmail(request.getEmail());
-
-        user.setPasswordHash(
-                passwordEncoder.encode(request.getPassword())
-        );
-
-
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.USER);
-
-        user.setCreatedAt(LocalDateTime.now());
-
-        user.setStorageUsed(0L);
-
-
 
         userRepository.save(user);
 
+        String token = jwtService.generateToken(user.getEmail());
 
-
-        UserDetails userDetails =
-                new org.springframework.security.core.userdetails.User(
-                        user.getEmail(),
-                        user.getPasswordHash(),
-                        Collections.emptyList()
-                );
-
-
-        String token = jwtService.generateToken(userDetails);
-
-
-        return new AuthResponse(token);
-
+        return new JwtResponse(
+                token,
+                user.getRole().name(),
+                "Registration Successful"
+        );
     }
 
-
-
-
-
     @Override
-    public AuthResponse login(LoginRequest request) {
+    public JwtResponse login(LoginRequest request) {
 
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()));
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(
-                        () -> new RuntimeException("User not found")
-                );
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
+        String token = jwtService.generateToken(user.getEmail());
 
-
-        if(!passwordEncoder.matches(
-                request.getPassword(),
-                user.getPasswordHash())) {
-
-
-            throw new RuntimeException("Invalid password");
-
-        }
-
-
-
-        UserDetails userDetails =
-                new org.springframework.security.core.userdetails.User(
-                        user.getEmail(),
-                        user.getPasswordHash(),
-                        Collections.emptyList()
-                );
-
-
-
-        String token = jwtService.generateToken(userDetails);
-
-
-
-        return new AuthResponse(token);
-
+        return new JwtResponse(
+                token,
+                user.getRole().name(),
+                "Login Successful"
+        );
     }
 
 }

@@ -2,12 +2,13 @@ package com.examly.springapp.service;
 
 import java.util.List;
 
-import com.examly.springapp.dto.ActivityLogDto;
+import com.examly.springapp.model.ActivityLog;
 
 public interface ActivityLogService {
 
-    List<ActivityLogDto> getLogsByUser(Long userId);
+    ActivityLog saveLog(ActivityLog log);
 
-    List<ActivityLogDto> getLogsByDocument(Long documentId);
+    List<ActivityLog> getAllLogs();
 
+    ActivityLog getLogById(Long id);
 }

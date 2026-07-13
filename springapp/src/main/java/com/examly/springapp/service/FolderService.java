@@ -2,16 +2,17 @@ package com.examly.springapp.service;
 
 import java.util.List;
 
-import com.examly.springapp.dto.FolderDto;
+import com.examly.springapp.model.Folder;
 
 public interface FolderService {
 
-    FolderDto createFolder(FolderDto folderDto, Long ownerId);
+    Folder saveFolder(Folder folder);
 
-    List<FolderDto> getFoldersByOwner(Long ownerId);
+    List<Folder> getAllFolders();
 
-    FolderDto updateFolder(Long id, FolderDto folderDto);
+    Folder getFolderById(Long id);
+
+    Folder updateFolder(Long id, Folder folder);
 
     void deleteFolder(Long id);
-
 }
