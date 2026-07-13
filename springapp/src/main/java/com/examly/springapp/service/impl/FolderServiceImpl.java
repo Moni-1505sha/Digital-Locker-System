@@ -31,10 +31,9 @@ public class FolderServiceImpl implements FolderService {
 
     @Override
     public Folder getFolderById(Long id) {
-
         return folderRepository.findById(id)
-            .orElseThrow(() ->
-                    new FolderNotFoundException("Folder not found with id : " + id));
+            .orElseThrow(() -> 
+                new FolderNotFoundException("Folder not found with id : " + id));
     }
 
     @Override

@@ -33,7 +33,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public Optional<User> getUser(@PathVariable Long id){
+    public User getUser(@PathVariable Long id){
         return userService.getUserById(id);
     }
 

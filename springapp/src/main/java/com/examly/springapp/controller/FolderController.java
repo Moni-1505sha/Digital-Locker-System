@@ -33,7 +33,7 @@ public class FolderController {
     }
 
     @GetMapping("/{id}")
-    public Optional<Folder> getFolder(@PathVariable Long id){
+    public Folder getFolder(@PathVariable Long id){
         return folderService.getFolderById(id);
     }
 

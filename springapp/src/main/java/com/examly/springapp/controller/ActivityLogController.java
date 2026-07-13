@@ -33,7 +33,7 @@ public class ActivityLogController {
     }
 
     @GetMapping("/{id}")
-    public Optional<ActivityLog> getLog(@PathVariable Long id){
+    public ActivityLog getLog(@PathVariable Long id){
         return activityLogService.getLogById(id);
     }
 
